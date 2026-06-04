@@ -69,6 +69,14 @@ body {
   box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
 }
 
+/* Visualisasi tahapan pengolahan citra */
+.process-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+}
+
 /* Result Styles */
 .result-card {
   animation: slideUp 0.5s ease-out;

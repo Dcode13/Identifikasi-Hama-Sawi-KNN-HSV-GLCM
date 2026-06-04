@@ -101,60 +101,86 @@
           </div>
 
           <!-- HASIL ANALISA (Server Side Rendered) -->
-          {% if prediction %}
+          {% if image_url %}
           <div class="card main-card result-card border-{{ status_color }}">
             <div class="card-body p-4">
-              <div class="row align-items-center">
-                <!-- Gambar Hasil Upload -->
+              <!-- Tahapan Pengolahan Citra -->
+              <h6 class="text-uppercase text-muted small fw-bold mb-3 text-center">
+                Tahapan Pengolahan Citra
+              </h6>
+              <div class="row text-center g-3">
                 <div class="col-4">
                   <img
                     src="{{ image_url }}"
-                    class="img-fluid rounded-3 shadow-sm"
-                    style="object-fit: cover; height: 100px; width: 100px"
+                    class="img-fluid rounded-3 shadow-sm process-img"
+                    alt="Citra Asli"
                   />
+                  <div class="small text-muted fw-semibold mt-2">Citra Asli</div>
                 </div>
-
-                <!-- Teks Hasil -->
-                <div class="col-8">
-                  <h6 class="text-uppercase text-muted small fw-bold mb-1">
-                    Hasil Diagnosa
-                  </h6>
-
-                  {% if "SEHAT" in prediction %}
-                  <h3 class="fw-bold text-success mb-0">
-                    <i class="bi bi-check-circle-fill"></i> {{ prediction }}
-                  </h3>
-                  {% elif "TIDAK DIKENAL" in prediction %}
-                  <h3 class="fw-bold text-secondary mb-0">
-                    <i class="bi bi-question-circle-fill"></i> {{ prediction }}
-                  </h3>
-                  {% else %}
-                  <h3 class="fw-bold text-danger mb-0">
-                    <i class="bi bi-exclamation-triangle-fill"></i> {{
-                    prediction }}
-                  </h3>
-                  {% endif %}
-
-                  <!-- Confidence Score -->
-                  {% if confidence and confidence > 0 %}
-                  <div class="mt-2">
-                    <div
-                      class="progress"
-                      style="height: 6px; background-color: #e2e8f0"
-                    >
-                      <div
-                        class="progress-bar bg-{{ status_color }}"
-                        role="progressbar"
-                        style="width: {{ confidence }}%"
-                      ></div>
-                    </div>
-                    <div class="d-flex justify-content-between mt-1">
-                      <span class="text-muted small">Akurasi</span>
-                      <span class="fw-bold small">{{ confidence }}%</span>
-                    </div>
+                <div class="col-4">
+                  <img
+                    src="{{ hsv_url }}"
+                    class="img-fluid rounded-3 shadow-sm process-img"
+                    alt="Konversi HSV"
+                  />
+                  <div class="small text-muted fw-semibold mt-2">
+                    Konversi HSV
                   </div>
-                  {% endif %}
                 </div>
+                <div class="col-4">
+                  <img
+                    src="{{ glcm_url }}"
+                    class="img-fluid rounded-3 shadow-sm process-img"
+                    alt="Visualisasi GLCM"
+                  />
+                  <div class="small text-muted fw-semibold mt-2">
+                    Visualisasi GLCM
+                  </div>
+                </div>
+              </div>
+
+              <!-- Teks Hasil -->
+              {% if prediction %}
+              <hr class="my-4" />
+              <div class="text-center">
+                <h6 class="text-uppercase text-muted small fw-bold mb-1">
+                  Hasil Diagnosa
+                </h6>
+
+                {% if "SEHAT" in prediction %}
+                <h3 class="fw-bold text-success mb-0">
+                  <i class="bi bi-check-circle-fill"></i> {{ prediction }}
+                </h3>
+                {% elif "TIDAK DIKENAL" in prediction %}
+                <h3 class="fw-bold text-secondary mb-0">
+                  <i class="bi bi-question-circle-fill"></i> {{ prediction }}
+                </h3>
+                {% else %}
+                <h3 class="fw-bold text-danger mb-0">
+                  <i class="bi bi-exclamation-triangle-fill"></i> {{ prediction
+                  }}
+                </h3>
+                {% endif %}
+
+                <!-- Confidence Score -->
+                {% if confidence and confidence > 0 %}
+                <div class="mt-2">
+                  <div
+                    class="progress"
+                    style="height: 6px; background-color: #e2e8f0"
+                  >
+                    <div
+                      class="progress-bar bg-{{ status_color }}"
+                      role="progressbar"
+                      style="width: {{ confidence }}%"
+                    ></div>
+                  </div>
+                  <div class="d-flex justify-content-between mt-1">
+                    <span class="text-muted small">Akurasi</span>
+                    <span class="fw-bold small">{{ confidence }}%</span>
+                  </div>
+                </div>
+                {% endif %}
               </div>
 
               <!-- Pesan / Saran -->
@@ -184,6 +210,7 @@
                   ⚠️ Segera lakukan isolasi dan penanganan hama.
                 </span>
               </div>
+              {% endif %}
               {% endif %}
 
               <div class="text-center mt-3">
