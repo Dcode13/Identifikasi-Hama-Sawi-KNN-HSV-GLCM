@@ -1,0 +1,97 @@
+:root {
+  --primary-green: #2ecc71;
+  --dark-green: #27ae60;
+  --bg-color: #f0fdf4;
+}
+
+body {
+  font-family: "Outfit", sans-serif;
+  background-color: var(--bg-color);
+  background-image: radial-gradient(#dcfce7 1px, transparent 1px);
+  background-size: 20px 20px;
+  min-height: 100vh;
+}
+
+.main-card {
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+.upload-area {
+  border: 2px dashed #cbd5e1;
+  border-radius: 15px;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f8fafc;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+  border-color: var(--primary-green);
+  background: #f0fdf4;
+}
+
+.upload-icon {
+  font-size: 3rem;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  display: none; /* Hidden by default */
+  margin-top: 15px;
+}
+
+.btn-analyze {
+  background: linear-gradient(45deg, var(--dark-green), var(--primary-green));
+  border: none;
+  color: white;
+  padding: 12px 30px;
+  border-radius: 50px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-analyze:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+}
+
+/* Result Styles */
+.result-card {
+  animation: slideUp 0.5s ease-out;
+  border-left: 5px solid;
+}
+
+.border-success {
+  border-color: #2ecc71 !important;
+}
+.border-danger {
+  border-color: #e74c3c !important;
+}
+.border-secondary {
+  border-color: #95a5a6 !important;
+} /* Untuk unknown */
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

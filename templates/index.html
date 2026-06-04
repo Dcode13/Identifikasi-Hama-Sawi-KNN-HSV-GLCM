@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Deteksi Hama Sawi</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css"
+    />
+
+    <!-- Custom CSS (Panggil file style.css dari folder static/css) -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <div
+              class="d-inline-block p-3 rounded-circle bg-white shadow-sm mb-3"
+            >
+              <img
+                src="https://cdn-icons-png.flaticon.com/512/188/188333.png"
+                width="50"
+                alt="Leaf Icon"
+              />
+            </div>
+            <h2 class="fw-bold text-dark">Deteksi Hama Sawi</h2>
+            <p class="text-muted">
+              Analisis kesehatan tanaman berbasis KNN & Citra Digital
+            </p>
+          </div>
+
+          <!-- Card Utama -->
+          <div class="card main-card mb-4">
+            <div class="card-body p-4">
+              <form
+                action="/"
+                method="post"
+                enctype="multipart/form-data"
+                id="uploadForm"
+              >
+                <!-- Upload Area -->
+                <div class="upload-area" id="dropZone">
+                  <input
+                    type="file"
+                    name="file"
+                    id="fileInput"
+                    accept="image/*"
+                    hidden
+                  />
+                  <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                  <h5 class="fw-bold text-secondary">
+                    Klik atau Geser Foto ke Sini
+                  </h5>
+                  <p class="text-muted small mb-0">Format: JPG, PNG, JPEG</p>
+
+                  <!-- Preview Image (Client Side) -->
+                  <img
+                    id="clientPreview"
+                    class="preview-image mx-auto d-block"
+                  />
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="d-grid gap-2 mt-4">
+                  <button
+                    type="submit"
+                    class="btn btn-analyze"
+                    id="btnAnalyze"
+                    disabled
+                  >
+                    <span id="btnText">🔍 Analisa Gambar</span>
+                    <span
+                      id="loadingSpinner"
+                      class="spinner-border spinner-border-sm d-none"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- HASIL ANALISA (Server Side Rendered) -->
+          {% if prediction %}
+          <div class="card main-card result-card border-{{ status_color }}">
+            <div class="card-body p-4">
+              <div class="row align-items-center">
+                <!-- Gambar Hasil Upload -->
+                <div class="col-4">
+                  <img
+                    src="{{ image_url }}"
+                    class="img-fluid rounded-3 shadow-sm"
+                    style="object-fit: cover; height: 100px; width: 100px"
+                  />
+                </div>
+
+                <!-- Teks Hasil -->
+                <div class="col-8">
+                  <h6 class="text-uppercase text-muted small fw-bold mb-1">
+                    Hasil Diagnosa
+                  </h6>
+
+                  {% if "SEHAT" in prediction %}
+                  <h3 class="fw-bold text-success mb-0">
+                    <i class="bi bi-check-circle-fill"></i> {{ prediction }}
+                  </h3>
+                  {% elif "TIDAK DIKENAL" in prediction %}
+                  <h3 class="fw-bold text-secondary mb-0">
+                    <i class="bi bi-question-circle-fill"></i> {{ prediction }}
+                  </h3>
+                  {% else %}
+                  <h3 class="fw-bold text-danger mb-0">
+                    <i class="bi bi-exclamation-triangle-fill"></i> {{
+                    prediction }}
+                  </h3>
+                  {% endif %}
+
+                  <!-- Confidence Score -->
+                  {% if confidence and confidence > 0 %}
+                  <div class="mt-2">
+                    <div
+                      class="progress"
+                      style="height: 6px; background-color: #e2e8f0"
+                    >
+                      <div
+                        class="progress-bar bg-{{ status_color }}"
+                        role="progressbar"
+                        style="width: {{ confidence }}%"
+                      ></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1">
+                      <span class="text-muted small">Akurasi</span>
+                      <span class="fw-bold small">{{ confidence }}%</span>
+                    </div>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Pesan / Saran -->
+              {% if message %}
+              <div
+                class="alert alert-light border mt-3 mb-0 d-flex align-items-start"
+              >
+                <i class="bi bi-info-circle text-primary me-2 mt-1"></i>
+                <small class="text-muted">{{ message }}</small>
+              </div>
+              {% endif %}
+
+              <!-- Pesan Spesifik jika Sehat/Sakit -->
+              {% if "SEHAT" in prediction %}
+              <div class="mt-3 text-center">
+                <span
+                  class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill"
+                >
+                  ✅ Tanaman aman, lanjutkan perawatan rutin.
+                </span>
+              </div>
+              {% elif "HAMA" in prediction %}
+              <div class="mt-3 text-center">
+                <span
+                  class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill"
+                >
+                  ⚠️ Segera lakukan isolasi dan penanganan hama.
+                </span>
+              </div>
+              {% endif %}
+
+              <div class="text-center mt-3">
+                <a
+                  href="/"
+                  class="btn btn-sm btn-outline-secondary rounded-pill px-4"
+                  >Reset / Coba Lagi</a
+                >
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Error Message -->
+          {% if error %}
+          <div
+            class="alert alert-danger mt-3 shadow-sm border-0 rounded-3 fade show text-center"
+          >
+            <i class="bi bi-x-circle me-2"></i> {{ error }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Script (Panggil file main.js dari folder static/js) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
